@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retail Execution AI Demo App</title>
+  <style>
+    :root{
+      --bg:#08101d; --panel:#0d1729; --panel2:#111f36; --text:#eef4ff; --muted:#9aa8c2;
+      --blue:#3b82f6; --blue2:#60a5fa; --green:#22c55e; --orange:#f59e0b; --red:#ef4444;
+      --line:rgba(255,255,255,.08); --card:rgba(255,255,255,.04);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(circle at top,#12223e, #06101e 48%);color:var(--text)}
+    .wrap{max-width:1200px;margin:0 auto;padding:24px}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;margin-bottom:24px}
+    .title{font-size:48px;font-weight:800;letter-spacing:-.03em;margin:0 0 8px}
+    .sub{color:var(--muted);font-size:18px;max-width:700px;line-height:1.5}
+    .badge{display:inline-flex;gap:8px;align-items:center;background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.25);color:#cfe4ff;padding:8px 12px;border-radius:999px;font-size:13px;margin-bottom:16px}
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+    .heroCard{padding:20px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+    .stat{padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+    .stat .n{font-size:32px;font-weight:800}
+    .stat .l{color:var(--muted);font-size:13px}
+    .ctaRow{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+    button,.btn{cursor:pointer;border:none;border-radius:14px;padding:12px 16px;font-weight:700;font-size:14px}
+    .primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:white}
+    .ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text)}
+    .device{padding:20px;display:flex;justify-content:center}
+    .phone{width:355px;max-width:100%;background:#050a14;border:1px solid rgba(255,255,255,.14);border-radius:34px;padding:12px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+    .screen{background:linear-gradient(180deg,#0a1424,#0e1b31);border-radius:24px;min-height:700px;overflow:hidden;display:flex;flex-direction:column}
+    .topbar{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+    .brand{font-weight:800;font-size:20px}
+    .content{padding:16px 16px 90px;display:none;gap:14px;flex-direction:column}
+    .content.active{display:flex}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+    .row{display:flex;gap:12px;align-items:center}
+    .between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .muted{color:var(--muted)}
+    .scoreCircle{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) 0 308deg, rgba(255,255,255,.08) 308deg);margin:auto}
+    .scoreCircle div{width:84px;height:84px;border-radius:50%;background:#0b1628;display:grid;place-items:center;font-size:28px;font-weight:800}
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .kpi{padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);text-align:center}
+    .kpi .v{font-weight:800;font-size:22px}
+    .good{color:var(--green)} .warn{color:var(--orange)} .bad{color:var(--red)} .blue{color:var(--blue2)}
+    .upload{border:2px dashed rgba(255,255,255,.12);border-radius:18px;padding:18px;text-align:center}
+    .upload img{max-width:100%;border-radius:14px;display:none;margin-top:10px}
+    .recent .item,.task{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+    .recent .item:last-child,.task:last-child{border-bottom:none}
+    .pill{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    .pill.good{background:rgba(34,197,94,.14);color:#7ef0a4}.pill.warn{background:rgba(245,158,11,.14);color:#ffd58b}.pill.bad{background:rgba(239,68,68,.14);color:#ff9f9f}
+    .tabs{display:flex;gap:8px;background:rgba(255,255,255,.04);padding:4px;border-radius:12px}
+    .tabs button{background:transparent;color:var(--muted);padding:8px 12px}
+    .tabs button.active{background:rgba(255,255,255,.08);color:white}
+    .issues .issue{padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);margin-top:10px}
+    .suggestion{padding:12px;border-radius:14px;background:rgba(59,130,246,.10);border:1px solid rgba(59,130,246,.24)}
+    .chart{height:160px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.04));position:relative;overflow:hidden}
+    .chart svg{position:absolute;inset:0}
+    .bottomnav{position:sticky;bottom:0;margin-top:auto;background:rgba(5,10,20,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr)}
+    .navbtn{padding:12px 6px;text-align:center;color:var(--muted);font-size:12px;cursor:pointer}
+    .navbtn.active{color:white}
+    .small{font-size:12px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .desktopArea{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;margin-top:28px}
+    .desktopCard{padding:18px}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left}
+    th{color:var(--muted);font-weight:600}
+    .download{margin-top:20px;color:var(--muted);font-size:14px}
+    a{color:#a6cbff}
+    @media (max-width: 960px){
+      .hero,.desktopArea{grid-template-columns:1fr}
+      .stats{grid-template-columns:repeat(2,1fr)}
+    }
+  </style>
+<script type="text/javascript" nonce="eb64a0e0d8084de6ae63a55577d" src="//local.adguard.org?ts=1774799279423&amp;type=content-script&amp;dmn=chatgpt.com&amp;url=https%3A%2F%2Fchatgpt.com%2Fbackend-api%2Festuary%2Fcontent%3Fid%3Dfile_0000000023d072089e8368baafe23842%26ts%3D493000%26p%3Dfs%26cid%3D1%26sig%3Dfb726b5dd1cf88d2542acdbdad62534a712090fa4d13d6b0d445da28dc53fe6a%26v%3D0&amp;app=com.google.Chrome&amp;css=2&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script><script type="text/javascript" nonce="eb64a0e0d8084de6ae63a55577d" src="//local.adguard.org?ts=1774799279423&amp;type=content-script&amp;dmn=chatgpt.com&amp;url=https%3A%2F%2Fchatgpt.com%2Fbackend-api%2Festuary%2Fcontent%3Fid%3Dfile_000000002648720890461722ea86c599%26ts%3D492999%26p%3Dfs%26cid%3D1%26sig%3D3098191c2d32c95bc31af5ae7e276266bea46162459d1ab9bd8e26510749bcbf%26v%3D0&amp;app=com.google.Chrome&amp;css=2&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script></head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="panel heroCard">
+        <div class="badge">AI-powered retail display optimization • demo prototype</div>
+        <h1 class="title">Retail Execution AI</h1>
+        <div class="sub">A downloadable trial app concept that helps field teams capture shelf displays, score compliance, surface issues, and get AI suggestions to improve execution across stores.</div>
+        <div class="stats">
+          <div class="stat"><div class="n">92%</div><div class="l">Avg. compliance</div></div>
+          <div class="stat"><div class="n">1,247</div><div class="l">Stores monitored</div></div>
+          <div class="stat"><div class="n">534</div><div class="l">Issues flagged</div></div>
+          <div class="stat"><div class="n">+12%</div><div class="l">Potential uplift</div></div>
+        </div>
+        <div class="ctaRow">
+          <button class="primary" onclick="jumpToApp()">Open App Demo</button>
+          <button class="ghost" onclick="loadSample()">Load Sample Display</button>
+        </div>
+</div>
+      <div class="panel device" id="app">
+        <div class="phone">
+          <div class="screen">
+            <div class="topbar">
+              <div class="brand">Retail Execution AI</div>
+              <div class="muted small">Demo mode</div>
+            </div>
+
+            <div class="content active" id="dashboard">
+              <div class="card">
+                <div class="between"><div><div class="muted small">Overall Compliance Score</div><div style="font-size:28px;font-weight:800">92%</div></div><span class="pill good">+5.2% this month</span></div>
+              </div>
+              <div class="grid3">
+                <div class="kpi"><div class="v good">96%</div><div class="small muted">Planogram</div></div>
+                <div class="kpi"><div class="v blue">98%</div><div class="small muted">Pricing</div></div>
+                <div class="kpi"><div class="v warn">82%</div><div class="small muted">POSM</div></div>
+              </div>
+              <div class="card">
+                <div class="between"><b>Recent Audits</b><span class="small"><a href="#" onclick="openTab('tasks');return false;">View tasks</a></span></div>
+                <div class="recent">
+                  <div class="item"><div><b>Store #147</b><div class="small muted">Downtown Mall • 2:30 PM</div></div><span class="pill good">92</span></div>
+                  <div class="item"><div><b>Store #112</b><div class="small muted">Westside Plaza • 10:15 AM</div></div><span class="pill warn">74</span></div>
+                  <div class="item"><div><b>Store #089</b><div class="small muted">Airport Terminal • Yesterday</div></div><span class="pill good">88</span></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="between"><b>Compliance Trend</b><span class="small muted">Last 30 days</span></div>
+                <div class="chart">
+                  <svg viewBox="0 0 300 160" preserveAspectRatio="none">
+                    <path d="M0,120 L40,105 L70,108 L100,96 L130,99 L160,88 L190,82 L220,84 L250,72 L300,62" fill="none" stroke="#60a5fa" stroke-width="4"/>
+                    <path d="M0,120 L40,105 L70,108 L100,96 L130,99 L160,88 L190,82 L220,84 L250,72 L300,62 L300,160 L0,160 Z" fill="rgba(96,165,250,.16)"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="content" id="capture">
+              <div class="card">
+                <div class="between"><b>Capture Display</b><span class="pill good">Ready</span></div>
+                <div class="upload" onclick="document.getElementById('imgInput').click()">
+                  <div style="font-size:44px">📷</div>
+                  <div><b>Tap to upload a shelf photo</b></div>
+                  <div class="muted small">JPG or PNG • demo analysis only</div>
+                  <input type="file" id="imgInput" accept="image/*" style="display:none" />
+                  <img id="preview" alt="Preview" />
+                </div>
+                <div class="ctaRow" style="margin-top:12px">
+                  <button class="primary" onclick="runAnalysis()">Analyze with AI</button>
+                  <button class="ghost" onclick="loadSample()">Use Sample</button>
+                </div>
+              </div>
+              <div class="card recent">
+                <div class="between"><b>Recent uploads</b><span class="small muted">Today</span></div>
+                <div class="item"><div><b>Store #1023</b><div class="small muted">Aisle 4 • Beverages</div></div><span class="pill good">Compliant</span></div>
+                <div class="item"><div><b>Store #0945</b><div class="small muted">Front promo bay</div></div><span class="pill warn">Issues found</span></div>
+                <div class="item"><div><b>Store #1178</b><div class="small muted">Checkout endcap</div></div><span class="pill good">Compliant</span></div>
+              </div>
+            </div>
+
+            <div class="content" id="analysis">
+              <div class="card">
+                <div class="between"><b>Analysis Results</b><span class="pill good" id="statusPill">Compliant</span></div>
+                <div class="grid2" style="margin-top:12px;align-items:center">
+                  <div class="scoreCircle"><div id="scoreNum">85</div></div>
+                  <div class="kpis" style="grid-template-columns:1fr 1fr">
+                    <div class="kpi"><div class="v">92</div><div class="small muted">Planogram</div></div>
+                    <div class="kpi"><div class="v">88</div><div class="small muted">Pricing</div></div>
+                    <div class="kpi"><div class="v warn">78</div><div class="small muted">POSM</div></div>
+                    <div class="kpi"><div class="v">82</div><div class="small muted">Stock</div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="card issues">
+                <div class="tabs">
+                  <button class="active">Issues</button>
+                  <button>Suggestions</button>
+                </div>
+                <div class="issue"><div class="between"><b class="warn">Price tag missing</b><span class="pill warn">Medium</span></div><div class="small muted">Shelf edge • left side, 2nd row</div></div>
+                <div class="issue"><div class="between"><b class="bad">Low stock facing</b><span class="pill bad">High</span></div><div class="small muted">Product facing below 50% on 3 shelves</div></div>
+                <div class="suggestion" style="margin-top:12px"><b>AI suggestion</b><div class="small" style="margin-top:4px">Move promotional sign to eye level and increase facing stock on the top-selling SKU. Estimated engagement uplift: +8% to +12%.</div></div>
+                <div class="ctaRow">
+                  <button class="ghost" onclick="openTab('capture')">Retake photo</button>
+                  <button class="primary" onclick="markComplete()">Mark as complete</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="content" id="tasks">
+              <div class="card">
+                <div class="between"><b>My Tasks</b><span class="pill warn">8 today</span></div>
+                <div class="task"><div><b>Store #1055 audit</b><div class="small muted">Due in 2 hours</div></div><button class="ghost" onclick="openTab('capture')">Start</button></div>
+                <div class="task"><div><b>Campaign setup follow-up</b><div class="small muted">5 stores • due today</div></div><span class="pill good">Low</span></div>
+                <div class="task"><div><b>Issue resolution</b><div class="small muted">Store #0945 • overdue</div></div><span class="pill bad">High</span></div>
+                <div class="task"><div><b>Planogram update</b><div class="small muted">8 stores • due tomorrow</div></div><span class="pill warn">Med</span></div>
+              </div>
+            </div>
+
+            <div class="content" id="analytics">
+              <div class="card">
+                <div class="between"><b>Store Performance</b><span class="small muted">All regions</span></div>
+                <div class="chart" style="margin-top:10px">
+                  <svg viewBox="0 0 300 160" preserveAspectRatio="none">
+                    <path d="M0,92 L30,88 L60,94 L90,78 L120,86 L150,68 L180,75 L210,58 L240,62 L270,50 L300,38" fill="none" stroke="#3b82f6" stroke-width="4"/>
+                    <path d="M0,92 L30,88 L60,94 L90,78 L120,86 L150,68 L180,75 L210,58 L240,62 L270,50 L300,38 L300,160 L0,160 Z" fill="rgba(59,130,246,.16)"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="grid2">
+                <div class="card"><div class="muted small">Top performing stores</div><div style="margin-top:8px"><b>#1023 Downtown</b><div class="good">98%</div></div><div style="margin-top:8px"><b>#0876 West Mall</b><div class="good">95%</div></div></div>
+                <div class="card"><div class="muted small">Needs attention</div><div style="margin-top:8px"><b>#0945 Uptown</b><div class="bad">72%</div></div><div style="margin-top:8px"><b>#1055 Suburb</b><div class="warn">68%</div></div></div>
+              </div>
+            </div>
+
+            <div class="bottomnav">
+              <div class="navbtn" data-tab="dashboard" onclick="openTab('dashboard')">Dashboard</div>
+              <div class="navbtn" data-tab="capture" onclick="openTab('capture')">Capture</div>
+              <div class="navbtn" data-tab="analysis" onclick="openTab('analysis')">Analysis</div>
+              <div class="navbtn" data-tab="tasks" onclick="openTab('tasks')">Tasks</div>
+              <div class="navbtn" data-tab="analytics" onclick="openTab('analytics')">Analytics</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="desktopArea">
+      <div class="panel desktopCard">
+        <div class="between"><h2 style="margin:0">Web Dashboard Preview</h2><span class="small muted">Included as concept screen</span></div>
+        <div class="grid2" style="margin-top:14px">
+          <div class="card"><div class="muted small">Compliance Rate</div><div style="font-size:34px;font-weight:800">92%</div><div class="good">↑ 4.3% vs last month</div></div>
+          <div class="card"><div class="muted small">Total Stores</div><div style="font-size:34px;font-weight:800">1,247</div><div class="blue">23 added this week</div></div>
+        </div>
+        <div class="grid2" style="margin-top:14px">
+          <div class="card">
+            <div class="muted small">Issue Breakdown</div>
+            <table>
+              <tr><th>Issue</th><th>Share</th></tr>
+              <tr><td>Planogram</td><td>39%</td></tr>
+              <tr><td>Pricing</td><td>24%</td></tr>
+              <tr><td>POSM</td><td>18%</td></tr>
+              <tr><td>Stock</td><td>19%</td></tr>
+            </table>
+          </div>
+          <div class="card">
+            <div class="muted small">Priority Actions</div>
+            <table>
+              <tr><th>Action</th><th>Status</th></tr>
+              <tr><td>Enhance signage</td><td class="warn">Open</td></tr>
+              <tr><td>Create endcap display</td><td class="blue">Planned</td></tr>
+              <tr><td>Optimize shelf layout</td><td class="good">In progress</td></tr>
+              <tr><td>Replenish stock</td><td class="bad">Urgent</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="panel desktopCard">
+        <div class="card" style="margin-top:12px">
+          <b>Project positioning</b>
+          <div class="muted" style="margin-top:8px;line-height:1.6">Startup-style B2B SaaS concept combining computer vision, LLM-driven recommendations, mobile workflows for field teams, and branch-level analytics for managers.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+    const tabs = ['dashboard','capture','analysis','tasks','analytics'];
+    function openTab(id){
+      tabs.forEach(t=>document.getElementById(t).classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.navbtn').forEach(n=>n.classList.toggle('active',n.dataset.tab===id));
+    }
+    function jumpToApp(){ document.getElementById('app').scrollIntoView({behavior:'smooth'}); openTab('dashboard'); }
+    function loadSample(){
+      const img = document.getElementById('preview');
+      img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700"><rect width="100%" height="100%" fill="#16243d"/><rect x="40" y="60" width="1120" height="580" rx="24" fill="#e9eef8"/><rect x="80" y="110" width="480" height="120" fill="#ef4444"/><text x="110" y="190" font-family="Arial" font-size="58" font-weight="700" fill="white">BUY 2 GET 1 FREE</text><rect x="600" y="110" width="160" height="90" rx="10" fill="#facc15"/><text x="635" y="170" font-family="Arial" font-size="48" font-weight="700" fill="#111">$4.99</text>${Array.from({length:24}).map((_,i)=>`<rect x="${90+(i%6)*170}" y="270+0" width="120" height="65" rx="8" fill="hsl(${i*14},70%,55%)"/>`).join('')}${Array.from({length:24}).map((_,i)=>`<rect x="${90+(i%6)*170}" y="360" width="120" height="65" rx="8" fill="hsl(${i*16},65%,48%)"/>`).join('')}${Array.from({length:24}).map((_,i)=>`<rect x="${90+(i%6)*170}" y="450" width="120" height="65" rx="8" fill="hsl(${i*18},60%,44%)"/>`).join('')}</svg>`);
+      img.style.display = 'block';
+      openTab('capture');
+    }
+    function runAnalysis(){
+      openTab('analysis');
+      const hasPreview = document.getElementById('preview').src;
+      const score = hasPreview ? 85 : 76;
+      document.getElementById('scoreNum').textContent = score;
+      const pill = document.getElementById('statusPill');
+      pill.textContent = score >= 80 ? 'Compliant' : 'Needs work';
+      pill.className = 'pill ' + (score >= 80 ? 'good' : 'warn');
+    }
+    function markComplete(){ alert('Audit marked as complete in demo mode.'); openTab('tasks'); }
+    document.getElementById('imgInput').addEventListener('change', (e)=>{
+      const file = e.target.files[0]; if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { const img = document.getElementById('preview'); img.src = reader.result; img.style.display='block'; };
+      reader.readAsDataURL(file);
+    });
+    openTab('dashboard');
+  </script>
+</body>
+</html>
